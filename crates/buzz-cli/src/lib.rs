@@ -1129,6 +1129,24 @@ pub enum ReposCmd {
         /// Preferred Nostr relay(s) for repo discovery — can be specified multiple times
         #[arg(long = "nostr-relay")]
         relays: Vec<String>,
+        /// Bind the repository to a Buzz channel UUID at creation time.
+        #[arg(long)]
+        channel: Option<String>,
+    },
+    /// Bind one of your repositories to a Buzz channel.
+    Bind {
+        #[arg(long)]
+        id: String,
+        #[arg(long)]
+        channel: String,
+        /// Replace an existing binding to a different channel.
+        #[arg(long, default_value_t = false)]
+        replace: bool,
+    },
+    /// Remove the Buzz channel binding from one of your repositories.
+    Unbind {
+        #[arg(long)]
+        id: String,
     },
     /// Get a repository announcement
     Get {
@@ -1991,7 +2009,7 @@ mod tests {
         );
         assert_eq!(
             names(&cmd, "repos"),
-            vec!["create", "get", "list", "protect"]
+            vec!["bind", "create", "get", "list", "protect", "unbind"]
         );
         let repos = cmd
             .get_subcommands()
@@ -2054,7 +2072,7 @@ mod tests {
             ("patches", 4),
             ("pr", 5),
             ("reactions", 3),
-            ("repos", 4),
+            ("repos", 6),
             ("social", 7),
             ("upload", 1),
             ("users", 5),
